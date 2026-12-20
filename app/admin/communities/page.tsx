@@ -13,6 +13,7 @@ interface CommunityItem {
   slug: string
   description?: string
   cover_image_url?: string
+  logo_image_url?: string
   banner_url?: string
   avatar_url?: string
   image_url?: string
@@ -318,10 +319,10 @@ export default function AdminCommunitiesPage() {
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-2xl bg-[#FAF7F2] border border-[#EDE8E1] flex items-center justify-center overflow-hidden shrink-0 group-hover:border-[#E8843A] transition-colors">
-                            {comm.avatar_url || comm.cover_image_url ? (
+                            {comm.logo_image_url || comm.avatar_url || comm.cover_image_url ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
                               <img
-                                src={comm.avatar_url || comm.cover_image_url}
+                                src={comm.logo_image_url || comm.avatar_url || comm.cover_image_url}
                                 alt={comm.name}
                                 className="w-full h-full object-cover"
                               />
@@ -502,10 +503,10 @@ export default function AdminCommunitiesPage() {
 
               {/* Avatar Overlay */}
               <div className="absolute -bottom-6 left-6 w-16 h-16 rounded-2xl bg-white p-1 shadow-md border border-[#EDE8E1]">
-                {selectedCommunity.avatar_url || selectedCommunity.image_url ? (
+                {selectedCommunity.logo_image_url || selectedCommunity.avatar_url || selectedCommunity.image_url || selectedCommunity.cover_image_url ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
-                    src={selectedCommunity.avatar_url || selectedCommunity.image_url}
+                    src={selectedCommunity.logo_image_url || selectedCommunity.avatar_url || selectedCommunity.image_url || selectedCommunity.cover_image_url}
                     alt={selectedCommunity.name}
                     className="w-full h-full object-cover rounded-xl"
                   />

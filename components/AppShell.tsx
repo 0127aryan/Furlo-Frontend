@@ -7,7 +7,9 @@ import { fetchMe } from '@/lib/sessionMe'
 import { useAuthStore } from '@/store/useAuthStore'
 
 import { ToastContainer } from '@/components/ui/ToastContainer'
+import { LoggedOutModal } from '@/components/auth/LoggedOutModal'
 import { AnnouncementBanner } from '@/components/ui/AnnouncementBanner'
+import { hideLoggedOutPrompt, shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
 import { WebPushBootstrap } from '@/components/WebPushBootstrap'
 import { AdSenseMobileBanner } from '@/components/ads/AdSenseMobileBanner'
 import { MobileTabBar } from '@/components/nav/MobileTabBar'
@@ -30,6 +32,7 @@ import { identifyAnalyticsUser } from '@/lib/posthog'
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [splashDone, setSplashDone] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [sessionChecked, setSessionChecked] = useState(false)
   const { user, activePet, setUser, setActivePet, onboardingData, setOnboardingData } = useAuthStore()
 
   // Run on client — avoids SSR mismatch
@@ -82,10 +85,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       } catch (err) {
         // Not authenticated, ignore
+      } finally {
+        setSessionChecked(true)
       }
     };
     recoverSession();
   }, [setUser, setActivePet])
+
+  useEffect(() => {
+    if (!mounted || !sessionChecked || !splashDone) return
+    const pathname = window.location.pathname
+    if (user) {
+      hideLoggedOutPrompt()
+      return
+    }
+    if (shouldPromptLogin(pathname)) showLoggedOutPrompt()
+  }, [mounted, sessionChecked, splashDone, user])
 
   useEffect(() => {
     if (!user?.id) return
@@ -131,6 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <MobileTabBar />
       </div>
       <ToastContainer />
+      <LoggedOutModal ready={splashDone} />
     </div>
   )
 }
