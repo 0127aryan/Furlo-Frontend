@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { isPublicAuthPath, loginHref, shouldPromptLogin } from './loggedOutPrompt'
+import {
+  beginIntentionalLogout,
+  isPublicAuthPath,
+  loginHref,
+  shouldPromptLogin,
+  showLoggedOutPrompt,
+  subscribeLoggedOutPrompt,
+} from './loggedOutPrompt'
 
 describe('loggedOutPrompt', () => {
   it('treats marketing and auth pages as public', () => {
@@ -15,5 +22,17 @@ describe('loggedOutPrompt', () => {
   it('builds a sign-in link that returns to the current app page', () => {
     expect(loginHref('/packs')).toBe('/join?mode=signin&redirect=%2Fpacks')
     expect(loginHref('/join')).toBe('/join?mode=signin')
+  })
+
+  it('does not open the logged-out popup during an intentional logout', () => {
+    window.history.pushState({}, '', '/feed')
+    beginIntentionalLogout()
+    let open = false
+    const unsubscribe = subscribeLoggedOutPrompt((next) => {
+      open = next
+    })
+    showLoggedOutPrompt()
+    expect(open).toBe(false)
+    unsubscribe()
   })
 })

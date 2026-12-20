@@ -9,7 +9,8 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { ToastContainer } from '@/components/ui/ToastContainer'
 import { LoggedOutModal } from '@/components/auth/LoggedOutModal'
 import { AnnouncementBanner } from '@/components/ui/AnnouncementBanner'
-import { hideLoggedOutPrompt, shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
+import { hideLoggedOutPrompt, isIntentionalLogout, shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
+import { consumePostLogoutFlag } from '@/lib/logout'
 import { WebPushBootstrap } from '@/components/WebPushBootstrap'
 import { AdSenseMobileBanner } from '@/components/ads/AdSenseMobileBanner'
 import { MobileTabBar } from '@/components/nav/MobileTabBar'
@@ -38,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Run on client — avoids SSR mismatch
   useEffect(() => {
     setMounted(true)
+    if (consumePostLogoutFlag()) setSplashDone(true)
 
     // Recover session
     const recoverSession = async () => {
@@ -99,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       hideLoggedOutPrompt()
       return
     }
-    if (shouldPromptLogin(pathname)) showLoggedOutPrompt()
+    if (!isIntentionalLogout() && shouldPromptLogin(pathname)) showLoggedOutPrompt()
   }, [mounted, sessionChecked, splashDone, user])
 
   useEffect(() => {

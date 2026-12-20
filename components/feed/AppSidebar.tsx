@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
 import { apiFetch } from "@/lib/api";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
+import { logoutToHome } from "@/lib/logout";
 import { unregisterWebPushToken } from "@/lib/webPushNotifications";
 import { resetAnalyticsUser } from "@/lib/posthog";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -30,15 +31,11 @@ export function AppSidebar() {
   const handleLogout = async () => {
     if (loggingOut || deletingAccount) return;
     setLoggingOut(true);
-    clearAuth();
-    resetAnalyticsUser();
     try {
-      await unregisterWebPushToken();
-      await apiFetch("/auth/logout", { method: "POST" });
+      await logoutToHome();
     } catch (err) {
       console.warn("[AppSidebar] Logout error:", err);
-    } finally {
-      router.push("/join?mode=signin");
+      setLoggingOut(false);
     }
   };
 
