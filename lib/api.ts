@@ -67,11 +67,15 @@ export async function apiFetch<T = any>(
     }
 
     let errorMessage = 'An error occurred while fetching data.'
-    try {
-      const errorData = await response.json()
-      errorMessage = errorData.error || errorMessage
-    } catch {
-      errorMessage = response.statusText || errorMessage
+    if (response.status === 413) {
+      errorMessage = 'That photo is too large. Please try a smaller image.'
+    } else {
+      try {
+        const errorData = await response.json()
+        errorMessage = errorData.error || errorMessage
+      } catch {
+        errorMessage = response.statusText || errorMessage
+      }
     }
 
     if (errorMessage === 'Unauthorized' && response.status !== 401) {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { apiFetch } from '@/lib/api'
+import { compressImage } from '@/lib/imageCompressor'
 import { toast } from '@/lib/toast'
 
 interface CreatePackModalProps {
@@ -33,29 +34,29 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
 
   if (!isOpen) return null
 
-  const readImageFile = (file: File, onLoad: (dataUrl: string) => void) => {
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size should be less than 5MB')
+  const readImageFile = async (file: File, maxDimension: number, onLoad: (dataUrl: string) => void) => {
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Image size should be less than 10MB')
       return
     }
 
-    const reader = new FileReader()
-    reader.onloadend = () => {
-      onLoad(reader.result as string)
+    try {
+      onLoad(await compressImage(file, maxDimension, 0.8))
+    } catch {
+      toast.error('Could not process that image. Please try another photo.')
     }
-    reader.readAsDataURL(file)
   }
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    readImageFile(file, setCoverPhoto)
+    void readImageFile(file, 1600, setCoverPhoto)
   }
 
   const handleProfilePicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    readImageFile(file, setProfilePic)
+    void readImageFile(file, 800, setProfilePic)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -71,21 +72,25 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
 
     const finalCategory = category === 'Other' ? customCategory.trim() : category
 
+    const payload = {
+      name: name.trim(),
+      category: finalCategory,
+      city: location.trim(),
+      location_city: location.trim(),
+      description: description.trim(),
+      coverData: coverPhoto || undefined,
+      logoData: profilePic || undefined,
+    }
+    if (JSON.stringify(payload).length > 3.5 * 1024 * 1024) {
+      toast.error('Those photos are too large. Please try smaller images.')
+      return
+    }
+
     setLoading(true)
     try {
       const data = await apiFetch<{ success: boolean; community: any }>('/communities/create', {
         method: 'POST',
-        json: {
-          name: name.trim(),
-          category: finalCategory,
-          city: location.trim(),
-          location_city: location.trim(),
-          description: description.trim(),
-          coverData: coverPhoto,
-          cover_image_url: coverPhoto,
-          logoData: profilePic,
-          logo_image_url: profilePic,
-        },
+        json: payload,
       })
 
       if (data && data.community) {
