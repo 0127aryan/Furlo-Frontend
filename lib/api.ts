@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/store/useAuthStore'
 import { clearSessionTokens, getSessionTokens, saveSessionTokens } from '@/lib/session'
-import { toast } from '@/lib/toast'
+import { shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
 
 // All requests go to /api/backend/* which is proxied to the Express backend via next.config.ts
 // The backend URL never leaks to the browser - cookies work on same-origin automatically
@@ -41,7 +41,6 @@ export async function apiFetch<T = any>(
 
   if (response.status === 401) {
     if (typeof window !== 'undefined') {
-      const hadUser = Boolean(useAuthStore.getState().user)
       const pathname = window.location.pathname
       const isSessionProbe = path.includes('/auth/me') || path.includes('/auth/logout')
       const onboarding = pathname.startsWith('/join')
@@ -53,18 +52,8 @@ export async function apiFetch<T = any>(
         clearSessionTokens()
       }
 
-      // Skip toast for background session checks (like /auth/me) or if user was already logged out
-      if (hadUser && !path.includes('/auth/me') && !path.includes('/auth/logout')) {
-        toast.error('Session expired. Please sign in again... 🐾')
-        const pathname = window.location.pathname
-        if (
-          !pathname.startsWith('/join') &&
-          pathname !== '/'
-        ) {
-          setTimeout(() => {
-            window.location.href = '/join?mode=signin'
-          }, 600)
-        }
+      if (!isSessionProbe && shouldPromptLogin(pathname)) {
+        showLoggedOutPrompt()
       }
     }
     if (path.includes('/auth/logout')) {
@@ -78,29 +67,24 @@ export async function apiFetch<T = any>(
     }
 
     let errorMessage = 'An error occurred while fetching data.'
-    try {
-      const errorData = await response.json()
-      errorMessage = errorData.error || errorMessage
-    } catch {
-      errorMessage = response.statusText || errorMessage
+    if (response.status === 413) {
+      errorMessage = 'That photo is too large. Please try a smaller image.'
+    } else {
+      try {
+        const errorData = await response.json()
+        errorMessage = errorData.error || errorMessage
+      } catch {
+        errorMessage = response.statusText || errorMessage
+      }
     }
 
     if (errorMessage === 'Unauthorized' && response.status !== 401) {
       if (!path.includes('/auth/me') && !path.includes('/auth/logout')) {
         if (typeof window !== 'undefined') {
-          const hadUser = Boolean(useAuthStore.getState().user)
           useAuthStore.getState().clearAuth()
-          if (hadUser) {
-            toast.error('Session expired. Please sign in again... 🐾')
-            const pathname = window.location.pathname
-            if (
-              !pathname.startsWith('/join') &&
-              pathname !== '/'
-            ) {
-              setTimeout(() => {
-                window.location.href = '/join?mode=signin'
-              }, 600)
-            }
+          clearSessionTokens()
+          if (shouldPromptLogin(window.location.pathname)) {
+            showLoggedOutPrompt()
           }
         }
       }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { apiFetch } from '@/lib/api'
 
 type RecoveryState = 'form' | 'sent'
 
@@ -9,6 +10,8 @@ export default function ForgotPasswordPage() {
   const [state, setState] = useState<RecoveryState>('form')
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
+  const [resendLoading, setResendLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [countdown, setCountdown] = useState(60)
   const [resendEnabled, setResendEnabled] = useState(false)
   const [timerRef, setTimerRef] = useState<NodeJS.Timeout | null>(null)
@@ -31,24 +34,49 @@ export default function ForgotPasswordPage() {
     setTimerRef(interval)
   }
 
+  const sendResetLink = async () => {
+    await apiFetch('/auth/forgot-password', {
+      method: 'POST',
+      json: { email },
+      skipAuth: true,
+    })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
     setLoading(true)
-    await new Promise((r) => setTimeout(r, 800))
-    setLoading(false)
-    setState('sent')
-    startCountdown()
+    setError(null)
+    try {
+      await sendResetLink()
+      setState('sent')
+      startCountdown()
+    } catch (err: any) {
+      setError(err.message || 'Could not send a reset link. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const handleResend = () => {
-    if (!resendEnabled) return
+  const handleResend = async () => {
+    if (!resendEnabled || resendLoading) return
     if (timerRef) clearInterval(timerRef)
-    startCountdown()
+    setResendLoading(true)
+    setError(null)
+    try {
+      await sendResetLink()
+      startCountdown()
+    } catch (err: any) {
+      setError(err.message || 'Could not resend the reset link. Please try again.')
+      setResendEnabled(true)
+    } finally {
+      setResendLoading(false)
+    }
   }
 
   const handleGoBack = () => {
     if (timerRef) clearInterval(timerRef)
+    setError(null)
     setState('form')
   }
 
@@ -146,6 +174,10 @@ export default function ForgotPasswordPage() {
                 />
               </div>
 
+              {error && (
+                <p className="text-[13px] text-[#b42318] text-center leading-relaxed">{error}</p>
+              )}
+
               <button
                 id="btn-send-reset"
                 type="submit"
@@ -196,9 +228,13 @@ export default function ForgotPasswordPage() {
                 Check your inbox 🐾
               </h1>
               <p className="text-[15px] text-[#554338] leading-relaxed">
-                We&apos;ve sent a recovery link to your registered email. Don&apos;t forget to check your spam folder!
+                If an account exists for that email, we&apos;ve sent a recovery link. Don&apos;t forget to check your spam folder!
               </p>
             </div>
+
+            {error && (
+              <p className="text-[13px] text-[#b42318] text-center leading-relaxed mb-4">{error}</p>
+            )}
 
             {/* Resend + back */}
             <div className="w-full flex flex-col items-center gap-6">
@@ -212,10 +248,10 @@ export default function ForgotPasswordPage() {
                 <button
                   id="btn-resend"
                   onClick={handleResend}
-                  disabled={!resendEnabled}
+                  disabled={!resendEnabled || resendLoading}
                   className="text-[#476558] font-bold text-[14px] transition-all hover:underline disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  Resend Email
+                  {resendLoading ? 'Sending…' : 'Resend Email'}
                 </button>
               </div>
 

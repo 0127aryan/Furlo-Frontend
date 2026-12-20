@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { apiFetch } from '@/lib/api'
+import { compressImage } from '@/lib/imageCompressor'
 import { toast } from '@/lib/toast'
 
 interface CreatePackModalProps {
@@ -28,24 +29,34 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [coverPhoto, setCoverPhoto] = useState('')
+  const [profilePic, setProfilePic] = useState('')
   const [loading, setLoading] = useState(false)
 
   if (!isOpen) return null
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image size should be less than 5MB')
+  const readImageFile = async (file: File, maxDimension: number, onLoad: (dataUrl: string) => void) => {
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Image size should be less than 10MB')
       return
     }
 
-    const reader = new FileReader()
-    reader.onloadend = () => {
-      setCoverPhoto(reader.result as string)
+    try {
+      onLoad(await compressImage(file, maxDimension, 0.8))
+    } catch {
+      toast.error('Could not process that image. Please try another photo.')
     }
-    reader.readAsDataURL(file)
+  }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    void readImageFile(file, 1600, setCoverPhoto)
+  }
+
+  const handleProfilePicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    void readImageFile(file, 800, setProfilePic)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,19 +72,25 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
 
     const finalCategory = category === 'Other' ? customCategory.trim() : category
 
+    const payload = {
+      name: name.trim(),
+      category: finalCategory,
+      city: location.trim(),
+      location_city: location.trim(),
+      description: description.trim(),
+      coverData: coverPhoto || undefined,
+      logoData: profilePic || undefined,
+    }
+    if (JSON.stringify(payload).length > 3.5 * 1024 * 1024) {
+      toast.error('Those photos are too large. Please try smaller images.')
+      return
+    }
+
     setLoading(true)
     try {
       const data = await apiFetch<{ success: boolean; community: any }>('/communities/create', {
         method: 'POST',
-        json: {
-          name: name.trim(),
-          category: finalCategory,
-          city: location.trim(),
-          location_city: location.trim(),
-          description: description.trim(),
-          coverData: coverPhoto,
-          cover_image_url: coverPhoto,
-        },
+        json: payload,
       })
 
       if (data && data.community) {
@@ -86,6 +103,7 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
         setDescription('')
         setLocation('')
         setCoverPhoto('')
+        setProfilePic('')
       }
     } catch (err: any) {
       toast.error(err?.message || 'Failed to create pack')
@@ -120,7 +138,7 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
             <label className="block text-[13px] font-bold text-[#011E14] mb-2">
               Cover Photo
             </label>
-            <div className="relative w-full h-36 rounded-2xl border-2 border-dashed border-[#EDE8E1] bg-[#F8F3ED] hover:bg-[#f2eae0] transition-colors flex items-center justify-center overflow-hidden cursor-pointer">
+            <div className="relative w-full aspect-[21/9] rounded-2xl border-2 border-dashed border-[#EDE8E1] bg-[#F8F3ED] hover:bg-[#f2eae0] transition-colors flex items-center justify-center overflow-hidden cursor-pointer">
               <input
                 type="file"
                 accept="image/*"
@@ -129,7 +147,7 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
               />
               {coverPhoto ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={coverPhoto} alt="Cover preview" className="w-full h-full object-cover" />
+                <img src={coverPhoto} alt="Cover preview" className="w-full h-full object-contain bg-[#163328]" />
               ) : (
                 <div className="flex flex-col items-center gap-1.5 text-[#727974]">
                   <span className="material-symbols-outlined text-[32px] text-[#E8843A]">
@@ -138,6 +156,34 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
                   <span className="text-[13px] font-medium">Tap to upload cover photo</span>
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* Profile Pic Upload */}
+          <div>
+            <label className="block text-[13px] font-bold text-[#011E14] mb-2">
+              Profile Pic
+            </label>
+            <div className="flex items-center gap-4">
+              <div className="relative w-20 h-20 rounded-full border-2 border-dashed border-[#EDE8E1] bg-[#F8F3ED] hover:bg-[#f2eae0] transition-colors flex items-center justify-center overflow-hidden cursor-pointer shrink-0">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleProfilePicChange}
+                  className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                />
+                {profilePic ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={profilePic} alt="Profile pic preview" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="material-symbols-outlined text-[28px] text-[#E8843A]">
+                    add_a_photo
+                  </span>
+                )}
+              </div>
+              <p className="text-[13px] text-[#727974] leading-relaxed">
+                This square photo is used in My Joined Packs. Upload a logo or icon that still reads well as a circle.
+              </p>
             </div>
           </div>
 

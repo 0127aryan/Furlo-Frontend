@@ -20,6 +20,7 @@ interface Community {
   slug: string
   description: string
   cover_image_url: string
+  logo_image_url?: string | null
   member_count: number
   category?: string
   status?: string
@@ -336,7 +337,7 @@ export default function PacksDiscoveryPage() {
                 >
                   <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#C9EAD9] group-hover:border-[#E8843A] transition-all bg-white shadow-xs">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={pack.cover_image_url} alt={pack.name} className="w-full h-full object-cover" />
+                    <img src={pack.logo_image_url || pack.cover_image_url} alt={pack.name} className="w-full h-full object-cover" />
                   </div>
                 </Link>
               ))}
@@ -368,14 +369,21 @@ export default function PacksDiscoveryPage() {
               {featuredPack && (
                 <Link
                   href={`/community/${featuredPack.slug}`}
-                  className="md:col-span-2 bg-white rounded-3xl border border-[#EDE8E1] hover:border-[#E8843A]/40 overflow-hidden flex flex-col md:flex-row group transition-all shadow-xs hover:shadow-md cursor-pointer"
+                  className="md:col-span-2 bg-white rounded-3xl border border-[#EDE8E1] hover:border-[#E8843A]/40 overflow-hidden flex flex-col group transition-all shadow-xs hover:shadow-md cursor-pointer"
                 >
-                  <div className="md:w-1/2 h-52 md:h-auto relative overflow-hidden bg-gradient-to-r from-[#163328] to-[#E8843A]">
+                  <div className="w-full aspect-[21/9] relative overflow-hidden bg-[#163328]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={featuredPack.cover_image_url}
+                      alt=""
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-70"
+                    />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={featuredPack.cover_image_url}
                       alt={featuredPack.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="relative w-full h-full object-contain"
                     />
                     <div className="absolute top-4 left-4 bg-[#C9EAD9] text-[#163328] px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1 shadow-xs">
                       <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -385,7 +393,7 @@ export default function PacksDiscoveryPage() {
                     </div>
                   </div>
 
-                  <div className="p-6 md:p-8 md:w-1/2 flex flex-col justify-between">
+                  <div className="p-6 md:p-8 flex flex-col justify-between">
                     <div>
                       <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <span className="bg-[#F8F3ED] text-[#424844] px-3 py-1 rounded-lg text-[12px] font-semibold">
@@ -464,12 +472,19 @@ export default function PacksDiscoveryPage() {
                     href={`/community/${c.slug}`}
                     className="bg-white rounded-3xl border border-[#EDE8E1] hover:border-[#E8843A]/40 overflow-hidden flex flex-col group transition-all shadow-xs hover:shadow-md cursor-pointer"
                   >
-                    <div className="h-40 relative overflow-hidden bg-gradient-to-r from-[#163328] to-[#E8843A]">
+                    <div className="aspect-[21/9] relative overflow-hidden bg-[#163328]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={c.cover_image_url}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-70"
+                      />
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={c.cover_image_url}
                         alt={c.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="relative w-full h-full object-contain"
                       />
                     </div>
 

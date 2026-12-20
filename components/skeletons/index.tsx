@@ -97,7 +97,7 @@ export function QuestionListSkeleton({ count = 4 }: { count?: number }) {
 export function PackCardSkeleton({ featured = false }: { featured?: boolean }) {
   return (
     <div className="bg-white rounded-2xl border border-[#EDE8E1] p-3.5">
-      <Skeleton className={`w-full rounded-2xl ${featured ? 'h-36' : 'h-24'}`} />
+      <Skeleton className="w-full rounded-2xl aspect-[21/9]" />
       <Skeleton className="mt-3 h-4 w-[65%]" />
       <Skeleton className="mt-2 h-2.5 w-[40%]" />
       <Skeleton className="mt-1.5 h-2.5 w-[30%]" />
@@ -177,7 +177,7 @@ export function QuestionDetailSkeleton() {
 export function CommunityDetailSkeleton() {
   return (
     <div className="flex flex-col gap-4">
-      <Skeleton className="h-32 w-full rounded-2xl" />
+      <Skeleton className="aspect-[21/9] w-full rounded-2xl" />
       <Skeleton className="h-5 w-[60%]" />
       <Skeleton className="h-3 w-[80%]" />
       <Skeleton className="h-3 w-1/2" />

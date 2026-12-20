@@ -30,6 +30,15 @@ function AuthCallbackContent() {
           throw new Error(errorDescription || errorParam || 'Email verification link is invalid or expired.')
         }
 
+        if (type === 'recovery') {
+          const resetUrl = new URL('/reset-password', window.location.origin)
+          if (tokenHash) resetUrl.searchParams.set('token_hash', tokenHash)
+          if (code) resetUrl.searchParams.set('code', code)
+          resetUrl.searchParams.set('type', 'recovery')
+          window.location.replace(resetUrl.toString())
+          return
+        }
+
         // Mobile OAuth used HTTPS redirect — bounce into the native app with the auth code.
         if (code && searchParams.get('client') === 'mobile') {
           const qs = new URLSearchParams({ code })
@@ -58,6 +67,12 @@ function AuthCallbackContent() {
           const hashParams = new URLSearchParams(window.location.hash.substring(1))
           const accessToken = hashParams.get('access_token')
           const refreshToken = hashParams.get('refresh_token')
+          const hashType = hashParams.get('type')
+
+          if (accessToken && hashType === 'recovery') {
+            window.location.replace(`/reset-password${window.location.hash}`)
+            return
+          }
 
           if (accessToken) {
             const res = await apiFetch('/auth/verify-session', {
