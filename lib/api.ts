@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/store/useAuthStore'
 import { clearSessionTokens, getSessionTokens, saveSessionTokens } from '@/lib/session'
-import { shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
+import { isIntentionalLogout, shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
 
 // All requests go to /api/backend/* which is proxied to the Express backend via next.config.ts
 // The backend URL never leaks to the browser - cookies work on same-origin automatically
@@ -52,7 +52,7 @@ export async function apiFetch<T = any>(
         clearSessionTokens()
       }
 
-      if (!isSessionProbe && shouldPromptLogin(pathname)) {
+      if (!isSessionProbe && !isIntentionalLogout() && shouldPromptLogin(pathname)) {
         showLoggedOutPrompt()
       }
     }
@@ -83,7 +83,7 @@ export async function apiFetch<T = any>(
         if (typeof window !== 'undefined') {
           useAuthStore.getState().clearAuth()
           clearSessionTokens()
-          if (shouldPromptLogin(window.location.pathname)) {
+          if (!isIntentionalLogout() && shouldPromptLogin(window.location.pathname)) {
             showLoggedOutPrompt()
           }
         }

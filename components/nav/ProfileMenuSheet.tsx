@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/store/useAuthStore'
 import { apiFetch } from '@/lib/api'
+import { logoutToHome } from '@/lib/logout'
 import { unregisterWebPushToken } from '@/lib/webPushNotifications'
 import { CommunityDisclaimerFooter } from '@/components/feed/CommunityDisclaimerFooter'
 import { resetAnalyticsUser } from '@/lib/posthog'
@@ -40,15 +41,10 @@ export function ProfileMenuSheet({
     if (loggingOut || deletingAccount) return
     setLoggingOut(true)
     onClose()
-    clearAuth()
-    resetAnalyticsUser()
     try {
-      await unregisterWebPushToken()
-      await apiFetch('/auth/logout', { method: 'POST' })
+      await logoutToHome()
     } catch {
-      // Session clear still sends the user to sign-in.
-    } finally {
-      router.push('/join?mode=signin')
+      setLoggingOut(false)
     }
   }
 

@@ -1,6 +1,7 @@
 type Listener = (open: boolean) => void
 
 let open = false
+let intentionalLogout = false
 const listeners = new Set<Listener>()
 
 const PUBLIC_PREFIXES = [
@@ -31,7 +32,17 @@ export function subscribeLoggedOutPrompt(listener: Listener) {
   }
 }
 
+export function beginIntentionalLogout() {
+  intentionalLogout = true
+  hideLoggedOutPrompt()
+}
+
+export function isIntentionalLogout() {
+  return intentionalLogout
+}
+
 export function showLoggedOutPrompt() {
+  if (intentionalLogout) return
   if (typeof window !== 'undefined' && isPublicAuthPath(window.location.pathname)) return
   if (open) return
   open = true
