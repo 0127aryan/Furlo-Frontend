@@ -1,6 +1,7 @@
 import { useAuthStore } from '@/store/useAuthStore'
 import { clearSessionTokens, getSessionTokens, saveSessionTokens } from '@/lib/session'
 import { isIntentionalLogout, shouldPromptLogin, showLoggedOutPrompt } from '@/lib/loggedOutPrompt'
+import { userFacingApiError } from '@/lib/userFacingApiError'
 
 // All requests go to /api/backend/* which is proxied to the Express backend via next.config.ts
 // The backend URL never leaks to the browser - cookies work on same-origin automatically
@@ -77,6 +78,7 @@ export async function apiFetch<T = any>(
         errorMessage = response.statusText || errorMessage
       }
     }
+    errorMessage = userFacingApiError(errorMessage, response.status)
 
     if (errorMessage === 'Unauthorized' && response.status !== 401) {
       if (!path.includes('/auth/me') && !path.includes('/auth/logout')) {

@@ -13,6 +13,7 @@ import { toast } from '@/lib/toast'
 import { getSupabaseClient } from '@/lib/supabaseClient'
 import { applyPackStatusToList, subscribePackStatus } from '@/lib/subscribePackStatus'
 import { appendUniqueById, PAGE_SIZE } from '@/lib/pagination'
+import { packInitial, packProfilePicUrl } from '@/lib/packImages'
 
 interface Community {
   id: string
@@ -29,6 +30,7 @@ interface Community {
   is_joined?: boolean
   joined?: boolean
   is_active?: boolean
+  is_featured?: boolean
   sample_members?: { id: string; name: string; username: string; profile_image_url: string }[]
 }
 
@@ -46,6 +48,7 @@ export default function PacksDiscoveryPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All Packs')
   const [communities, setCommunities] = useState<Community[]>([])
+  const [featuredFromApi, setFeaturedFromApi] = useState<Community | null>(null)
   const [myPacks, setMyPacks] = useState<Community[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -82,11 +85,12 @@ export default function PacksDiscoveryPage() {
       const catQuery = activeCategory !== 'All Packs' ? `&category=${encodeURIComponent(activeCategory)}` : ''
       const searchParam = searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ''
 
-      const data = await apiFetch<{ communities?: Community[]; hasMore?: boolean }>(
+      const data = await apiFetch<{ communities?: Community[]; featured?: Community | null; hasMore?: boolean }>(
         `/communities?page=${nextPage}&limit=${PAGE_SIZE}${catQuery}${searchParam}${petQuery}`,
       )
       const list = Array.isArray(data) ? data : data?.communities || []
       setCommunities((prev) => (reset ? list : appendUniqueById(prev, list)))
+      if (reset) setFeaturedFromApi(Array.isArray(data) ? null : data?.featured || null)
       pageRef.current = nextPage
       hasMoreRef.current = Boolean((data as { hasMore?: boolean })?.hasMore)
     } catch (err) {
@@ -234,7 +238,7 @@ export default function PacksDiscoveryPage() {
     }
   }
 
-  const featuredPack = communities.find((c) => c.slug === 'golden-retriever-club') || communities[0]
+  const featuredPack = featuredFromApi || communities.find((c) => c.is_featured) || communities[0]
   const remainingPacks = communities.filter((c) => c.id !== featuredPack?.id)
 
   return (
@@ -328,19 +332,28 @@ export default function PacksDiscoveryPage() {
                 <span className="material-symbols-outlined text-[24px]">add</span>
               </button>
 
-              {myPacks.map((pack) => (
+              {myPacks.map((pack) => {
+                const profilePic = packProfilePicUrl(pack)
+                return (
                 <Link
                   key={pack.id}
                   href={`/community/${pack.slug}`}
                   className="relative group shrink-0"
                   title={pack.name}
                 >
-                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#C9EAD9] group-hover:border-[#E8843A] transition-all bg-white shadow-xs">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={pack.logo_image_url || pack.cover_image_url} alt={pack.name} className="w-full h-full object-cover" />
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#C9EAD9] group-hover:border-[#E8843A] transition-all bg-[#F8F3ED] shadow-xs flex items-center justify-center">
+                    {profilePic ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={profilePic} alt={pack.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-[18px] font-bold text-[#E8843A]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                        {packInitial(pack.name) || '🐾'}
+                      </span>
+                    )}
                   </div>
                 </Link>
-              ))}
+                )
+              })}
             </div>
           </section>
         )}
