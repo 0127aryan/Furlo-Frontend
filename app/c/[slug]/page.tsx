@@ -8,6 +8,7 @@ import { AppSidebar } from '@/components/feed/AppSidebar'
 import { RightSidebar } from '@/components/feed/RightSidebar'
 import { PostCard } from '@/components/feed/PostCard'
 import { CreatePostModal } from '@/components/feed/CreatePostModal'
+import { CreatePackModal } from '@/components/feed/CreatePackModal'
 import { ReportPostModal } from '@/components/feed/ReportPostModal'
 import { useAuthStore } from '@/store/useAuthStore'
 import { apiFetch } from '@/lib/api'
@@ -16,6 +17,8 @@ import { applyFeedCounts, applyPostRowCounts, subscribeYardFeed } from '@/lib/su
 import { getSupabaseClient } from '@/lib/supabaseClient'
 import { applyPackStatusToItem, subscribePackStatus } from '@/lib/subscribePackStatus'
 import { appendUniqueById, PAGE_SIZE } from '@/lib/pagination'
+import { canEditPack } from '@/lib/packImages'
+import { packDisplayRules } from '@/lib/packRules'
 
 interface Community {
   id: string
@@ -26,6 +29,10 @@ interface Community {
   logo_image_url?: string | null
   member_count: number
   category?: string
+  city?: string | null
+  created_by_pet_id?: string | null
+  can_edit?: boolean
+  rules?: string[]
   status?: string
   is_approved?: boolean
   is_verified?: boolean
@@ -68,7 +75,7 @@ interface MemberPet {
 export default function SingleCommunityPage() {
   const params = useParams()
   const slug = (params?.slug as string) || ''
-  const { activePet } = useAuthStore()
+  const { activePet, user } = useAuthStore()
   const petIdRef = useRef(activePet?.id)
   petIdRef.current = activePet?.id
 
@@ -82,6 +89,7 @@ export default function SingleCommunityPage() {
 
   const [activeTab, setActiveTab] = useState<'feed' | 'members' | 'about'>('feed')
   const [isComposerOpen, setIsComposerOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
   const [reportingPostId, setReportingPostId] = useState<string | null>(null)
   const [loadingMore, setLoadingMore] = useState(false)
   const [memberTotal, setMemberTotal] = useState(0)
@@ -106,10 +114,14 @@ export default function SingleCommunityPage() {
         memberCount?: number
         posts: Post[]
         announcement?: { title: string; content: string }
+        rules?: string[]
       }>(`/communities/${slug}${petQuery}`)
 
       if (data && data.community) {
-        setCommunity(data.community)
+        setCommunity({
+          ...data.community,
+          rules: data.community.rules?.length ? data.community.rules : data.rules || [],
+        })
         setIsJoined(data.joined ?? data.isJoined ?? data.community.is_joined ?? false)
         setMembers(data.members || [])
         setMemberTotal(data.memberCount ?? data.community.member_count ?? (data.members || []).length)
@@ -127,7 +139,7 @@ export default function SingleCommunityPage() {
       }
     } catch (err: any) {
       console.error('[Community] Fetch error:', err)
-      setError(err?.message || 'Failed to fetch community')
+      setError(err?.message || 'Couldn’t load this pack. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -350,6 +362,20 @@ export default function SingleCommunityPage() {
                 </div>
 
                 <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
+                  {canEditPack({
+                    canEdit: community.can_edit,
+                    isAdmin: Boolean(user?.is_admin || user?.role === 'super_admin' || user?.role === 'admin'),
+                    activePetId: activePet?.id,
+                    createdByPetId: community.created_by_pet_id,
+                  }) && (
+                    <button
+                      onClick={() => setIsEditOpen(true)}
+                      className="px-5 py-2.5 rounded-full font-bold text-[14px] bg-white border border-[#EDE8E1] text-[#163328] hover:border-[#E8843A] transition-all shadow-xs active:scale-95 flex items-center justify-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                      <span>Edit</span>
+                    </button>
+                  )}
                   {isJoined && (
                     <button
                       onClick={() => setIsComposerOpen(true)}
@@ -585,10 +611,9 @@ export default function SingleCommunityPage() {
                 <div className="pt-4 border-t border-[#EDE8E1]">
                   <h4 className="font-bold text-[#011E14] text-[15px] mb-3">Pack Rules & Guidelines</h4>
                   <ol className="space-y-2 text-[14px] text-[#424844] list-decimal list-inside">
-                    <li>Be kind and respectful to all pet parents and pets in the pack.</li>
-                    <li>Keep posts relevant to pack topics, meetups, and pet care.</li>
-                    <li>No commercial spam or unauthorized product sales without mod approval.</li>
-                    <li>Always practice safe, supervised play during offline meetups! 🐾</li>
+                    {packDisplayRules(community.rules).map((rule) => (
+                      <li key={rule}>{rule}</li>
+                    ))}
                   </ol>
                 </div>
               </div>
@@ -598,6 +623,15 @@ export default function SingleCommunityPage() {
       </main>
 
       <RightSidebar />
+
+      {community && (
+        <CreatePackModal
+          isOpen={isEditOpen}
+          pack={community}
+          onClose={() => setIsEditOpen(false)}
+          onSuccess={() => fetchCommunityDetails()}
+        />
+      )}
 
       {community && (
         <CreatePostModal

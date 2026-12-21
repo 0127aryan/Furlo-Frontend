@@ -1,14 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiFetch } from '@/lib/api'
 import { compressImage } from '@/lib/imageCompressor'
+import { packProfilePicUrl } from '@/lib/packImages'
+import { DEFAULT_PACK_RULES, extraPackRules, MAX_EXTRA_PACK_RULES, MAX_PACK_RULE_LENGTH } from '@/lib/packRules'
 import { toast } from '@/lib/toast'
+
+export interface PackFormValues {
+  id: string
+  name: string
+  slug?: string
+  description?: string | null
+  category?: string | null
+  city?: string | null
+  cover_image_url?: string | null
+  logo_image_url?: string | null
+  rules?: string[] | null
+}
 
 interface CreatePackModalProps {
   isOpen: boolean
   onClose: () => void
   onSuccess?: (newPack: any) => void
+  pack?: PackFormValues | null
 }
 
 const CATEGORY_OPTIONS = [
@@ -22,7 +37,8 @@ const CATEGORY_OPTIONS = [
   'Other',
 ]
 
-export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalProps) {
+export function CreatePackModal({ isOpen, onClose, onSuccess, pack }: CreatePackModalProps) {
+  const isEdit = Boolean(pack?.id)
   const [name, setName] = useState('')
   const [category, setCategory] = useState('Dog Breeds')
   const [customCategory, setCustomCategory] = useState('')
@@ -30,7 +46,55 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
   const [description, setDescription] = useState('')
   const [coverPhoto, setCoverPhoto] = useState('')
   const [profilePic, setProfilePic] = useState('')
+  const [coverChanged, setCoverChanged] = useState(false)
+  const [logoChanged, setLogoChanged] = useState(false)
+  const [extraRules, setExtraRules] = useState<string[]>([])
+  const [ruleDraft, setRuleDraft] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen) return
+    if (pack) {
+      const knownCategory = CATEGORY_OPTIONS.includes(pack.category || '')
+      setName(pack.name || '')
+      setCategory(knownCategory ? pack.category || 'Dog Breeds' : pack.category ? 'Other' : 'Dog Breeds')
+      setCustomCategory(knownCategory ? '' : pack.category || '')
+      setLocation(pack.city || '')
+      setDescription(pack.description || '')
+      setCoverPhoto(pack.cover_image_url || '')
+      setProfilePic(packProfilePicUrl(pack) || '')
+      setCoverChanged(false)
+      setLogoChanged(false)
+      setExtraRules(extraPackRules(pack.rules))
+      setRuleDraft('')
+      return
+    }
+    setName('')
+    setCategory('Dog Breeds')
+    setCustomCategory('')
+    setLocation('')
+    setDescription('')
+    setCoverPhoto('')
+    setProfilePic('')
+    setCoverChanged(false)
+    setLogoChanged(false)
+    setExtraRules([])
+    setRuleDraft('')
+  }, [isOpen, pack])
+
+  const addExtraRule = () => {
+    const next = extraPackRules([...extraRules, ruleDraft])
+    if (next.length === extraRules.length) {
+      if (ruleDraft.trim()) toast.error('That rule is already listed.')
+      return
+    }
+    if (extraRules.length >= MAX_EXTRA_PACK_RULES) {
+      toast.error(`A pack can have at most ${MAX_EXTRA_PACK_RULES} extra rules.`)
+      return
+    }
+    setExtraRules(next)
+    setRuleDraft('')
+  }
 
   if (!isOpen) return null
 
@@ -42,6 +106,8 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
 
     try {
       onLoad(await compressImage(file, maxDimension, 0.8))
+      if (maxDimension === 1600) setCoverChanged(true)
+      else setLogoChanged(true)
     } catch {
       toast.error('Could not process that image. Please try another photo.')
     }
@@ -78,8 +144,9 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
       city: location.trim(),
       location_city: location.trim(),
       description: description.trim(),
-      coverData: coverPhoto || undefined,
-      logoData: profilePic || undefined,
+      coverData: (!isEdit || coverChanged) && coverPhoto.startsWith('data:') ? coverPhoto : undefined,
+      logoData: (!isEdit || logoChanged) && profilePic.startsWith('data:') ? profilePic : undefined,
+      rules: extraPackRules(extraRules),
     }
     if (JSON.stringify(payload).length > 3.5 * 1024 * 1024) {
       toast.error('Those photos are too large. Please try smaller images.')
@@ -88,25 +155,27 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
 
     setLoading(true)
     try {
-      const data = await apiFetch<{ success: boolean; community: any }>('/communities/create', {
-        method: 'POST',
-        json: payload,
-      })
+      const data = isEdit
+        ? await apiFetch<{ success: boolean; community: any }>(`/communities/${pack!.id}`, {
+            method: 'PATCH',
+            json: payload,
+          })
+        : await apiFetch<{ success: boolean; community: any }>('/communities/create', {
+            method: 'POST',
+            json: payload,
+          })
 
       if (data && data.community) {
-        toast.success(`Pack "${data.community.name}" created! Submitted for Super Admin approval & verification. 🐾`)
+        toast.success(
+          isEdit
+            ? `Pack "${data.community.name}" updated. 🐾`
+            : `Pack "${data.community.name}" created! Submitted for Super Admin approval & verification. 🐾`,
+        )
         if (onSuccess) onSuccess(data.community)
         onClose()
-        setName('')
-        setCategory('Dog Breeds')
-        setCustomCategory('')
-        setDescription('')
-        setLocation('')
-        setCoverPhoto('')
-        setProfilePic('')
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to create pack')
+      toast.error(err?.message || (isEdit ? 'Failed to update pack' : 'Failed to create pack'))
     } finally {
       setLoading(false)
     }
@@ -121,7 +190,7 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#EDE8E1] bg-white">
           <h2 className="text-[20px] font-bold text-[#011E14]" style={{ fontFamily: 'Outfit, sans-serif' }}>
-            Create a Pack 🐾
+            {isEdit ? 'Edit Pack' : 'Create a Pack 🐾'}
           </h2>
           <button
             onClick={onClose}
@@ -272,6 +341,59 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
             />
           </div>
 
+          <div>
+            <label className="block text-[13px] font-bold text-[#011E14] mb-1.5">
+              Pack Rules
+            </label>
+            <ol className="space-y-1.5 text-[13px] text-[#424844] list-decimal list-inside bg-white border border-[#EDE8E1] rounded-2xl px-4 py-3">
+              {DEFAULT_PACK_RULES.map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
+            </ol>
+            <p className="text-[12px] text-[#727974] mt-2 mb-2">
+              These Furlo rules stay on every pack. Add extra rules for this community if you want.
+            </p>
+            {extraRules.length > 0 && (
+              <ul className="space-y-2 mb-2">
+                {extraRules.map((rule) => (
+                  <li key={rule} className="flex items-start gap-2 bg-white border border-[#EDE8E1] rounded-2xl px-3 py-2">
+                    <span className="flex-1 text-[13px] text-[#011E14]">{rule}</span>
+                    <button
+                      type="button"
+                      onClick={() => setExtraRules((prev) => prev.filter((item) => item !== rule))}
+                      className="text-[#727974] hover:text-[#DC2626] text-[12px] font-bold"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex gap-2">
+              <input
+                type="text"
+                maxLength={MAX_PACK_RULE_LENGTH}
+                placeholder="Add an extra pack rule"
+                value={ruleDraft}
+                onChange={(e) => setRuleDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addExtraRule()
+                  }
+                }}
+                className="flex-1 px-4 py-3 rounded-2xl border border-[#EDE8E1] bg-white text-[14px] text-[#011E14] focus:outline-none focus:border-[#E8843A] transition-colors"
+              />
+              <button
+                type="button"
+                onClick={addExtraRule}
+                className="px-4 py-3 rounded-2xl bg-white border border-[#EDE8E1] text-[#163328] text-[13px] font-bold hover:border-[#E8843A]"
+              >
+                Add
+              </button>
+            </div>
+          </div>
+
           {/* Submit Button */}
           <button
             type="submit"
@@ -283,7 +405,7 @@ export function CreatePackModal({ isOpen, onClose, onSuccess }: CreatePackModalP
                 progress_activity
               </span>
             ) : (
-              <span>Create Pack 🐾</span>
+              <span>{isEdit ? 'Save Changes' : 'Create Pack 🐾'}</span>
             )}
           </button>
         </form>

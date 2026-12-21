@@ -5,7 +5,9 @@ import { apiFetch } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { applyPackStatusToList, subscribePackStatus } from '@/lib/subscribePackStatus'
 import { PAGE_SIZE } from '@/lib/pagination'
+import { packInitial, packProfilePicUrl } from '@/lib/packImages'
 import { AdminPager } from '@/components/ui/AdminPager'
+import { CreatePackModal } from '@/components/feed/CreatePackModal'
 
 interface CommunityItem {
   id: string
@@ -14,6 +16,8 @@ interface CommunityItem {
   description?: string
   cover_image_url?: string
   logo_image_url?: string
+  rules?: string[]
+  is_featured?: boolean
   banner_url?: string
   avatar_url?: string
   image_url?: string
@@ -50,6 +54,7 @@ export default function AdminCommunitiesPage() {
 
   // Selected Community Details Popup Modal
   const [selectedCommunity, setSelectedCommunity] = useState<CommunityItem | null>(null)
+  const [editingCommunity, setEditingCommunity] = useState<CommunityItem | null>(null)
 
   // Rejection Modal State
   const [rejectingId, setRejectingId] = useState<string | null>(null)
@@ -134,6 +139,31 @@ export default function AdminCommunitiesPage() {
     setRejectionReason('')
   }
 
+  const handleFeatureCommunity = async (id: string, packName: string, currentlyFeatured: boolean) => {
+    try {
+      const res = await apiFetch<{ success: boolean; community: CommunityItem }>(
+        `/admin/communities/${id}/feature`,
+        { method: 'POST', json: { featured: !currentlyFeatured } }
+      )
+      if (res && res.success) {
+        toast.success(
+          currentlyFeatured ? `Pack "${packName}" is no longer featured` : `Pack "${packName}" is now featured`
+        )
+        setCommunities((prev) =>
+          prev.map((c) => ({
+            ...c,
+            is_featured: currentlyFeatured ? (c.id === id ? false : c.is_featured) : c.id === id,
+          }))
+        )
+        setSelectedCommunity((prev) =>
+          prev && prev.id === id ? { ...prev, is_featured: !currentlyFeatured } : prev
+        )
+      }
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to update featured pack')
+    }
+  }
+
   const handleSuspendCommunity = async (id: string, packName: string, currentlyActive: boolean) => {
     const nextSuspended = currentlyActive
     try {
@@ -146,10 +176,16 @@ export default function AdminCommunitiesPage() {
           nextSuspended ? `Pack "${packName}" suspended` : `Pack "${packName}" restored`
         )
         setCommunities((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, is_active: !nextSuspended } : c))
+          prev.map((c) =>
+            c.id === id
+              ? { ...c, is_active: !nextSuspended, is_featured: nextSuspended ? false : c.is_featured }
+              : c
+          )
         )
         setSelectedCommunity((prev) =>
-          prev && prev.id === id ? { ...prev, is_active: !nextSuspended } : prev
+          prev && prev.id === id
+            ? { ...prev, is_active: !nextSuspended, is_featured: nextSuspended ? false : prev.is_featured }
+            : prev
         )
       }
     } catch (err: any) {
@@ -319,22 +355,27 @@ export default function AdminCommunitiesPage() {
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-2xl bg-[#FAF7F2] border border-[#EDE8E1] flex items-center justify-center overflow-hidden shrink-0 group-hover:border-[#E8843A] transition-colors">
-                            {comm.logo_image_url || comm.avatar_url || comm.cover_image_url ? (
+                            {packProfilePicUrl(comm) ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
                               <img
-                                src={comm.logo_image_url || comm.avatar_url || comm.cover_image_url}
+                                src={packProfilePicUrl(comm) || ''}
                                 alt={comm.name}
                                 className="w-full h-full object-cover"
                               />
                             ) : (
-                              <span className="material-symbols-outlined text-[#E8843A] text-[20px]">
-                                groups
+                              <span className="text-[13px] font-bold text-[#E8843A]">
+                                {packInitial(comm.name) || '🐾'}
                               </span>
                             )}
                           </div>
                           <div>
                             <p className="font-bold text-[#011E14] text-[13px] group-hover:text-[#E8843A] transition-colors flex items-center gap-1">
                               <span>{comm.name}</span>
+                              {comm.is_featured ? (
+                                <span className="px-1.5 py-0.5 rounded-full bg-[#FFF4EA] text-[#974900] text-[10px] font-bold">
+                                  Featured
+                                </span>
+                              ) : null}
                               <span className="material-symbols-outlined text-[14px] text-[#727974] opacity-0 group-hover:opacity-100 transition-opacity">
                                 visibility
                               </span>
@@ -503,16 +544,16 @@ export default function AdminCommunitiesPage() {
 
               {/* Avatar Overlay */}
               <div className="absolute -bottom-6 left-6 w-16 h-16 rounded-2xl bg-white p-1 shadow-md border border-[#EDE8E1]">
-                {selectedCommunity.logo_image_url || selectedCommunity.avatar_url || selectedCommunity.image_url || selectedCommunity.cover_image_url ? (
+                {packProfilePicUrl(selectedCommunity) ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
-                    src={selectedCommunity.logo_image_url || selectedCommunity.avatar_url || selectedCommunity.image_url || selectedCommunity.cover_image_url}
+                    src={packProfilePicUrl(selectedCommunity) || ''}
                     alt={selectedCommunity.name}
                     className="w-full h-full object-cover rounded-xl"
                   />
                 ) : (
-                  <div className="w-full h-full rounded-xl bg-[#FAF7F2] flex items-center justify-center text-[#E8843A]">
-                    <span className="material-symbols-outlined text-[28px]">pets</span>
+                  <div className="w-full h-full rounded-xl bg-[#FAF7F2] flex items-center justify-center text-[#E8843A] font-bold">
+                    {packInitial(selectedCommunity.name) || '🐾'}
                   </div>
                 )}
               </div>
@@ -687,6 +728,31 @@ export default function AdminCommunitiesPage() {
               <div className="flex items-center gap-2 flex-wrap justify-end">
                 <button
                   type="button"
+                  onClick={() => setEditingCommunity(selectedCommunity)}
+                  className="px-4 py-2 rounded-full bg-white hover:bg-[#F5F2ED] border border-[#EDE8E1] text-[#163328] text-xs font-bold transition-colors"
+                >
+                  Edit Pack
+                </button>
+                <button
+                  type="button"
+                  disabled={
+                    selectedCommunity.is_featured
+                      ? false
+                      : selectedCommunity.status !== 'approved' || selectedCommunity.is_active === false
+                  }
+                  onClick={() =>
+                    handleFeatureCommunity(
+                      selectedCommunity.id,
+                      selectedCommunity.name,
+                      Boolean(selectedCommunity.is_featured)
+                    )
+                  }
+                  className="px-4 py-2 rounded-full bg-white hover:bg-[#FFF4EA] border border-[#EDE8E1] text-[#974900] text-xs font-bold transition-colors disabled:opacity-40"
+                >
+                  {selectedCommunity.is_featured ? 'Unfeature Pack' : 'Feature Pack'}
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     handleSuspendCommunity(
                       selectedCommunity.id,
@@ -804,6 +870,24 @@ export default function AdminCommunitiesPage() {
           </div>
         </div>
       )}
+
+      <CreatePackModal
+        isOpen={Boolean(editingCommunity)}
+        pack={
+          editingCommunity
+            ? {
+                ...editingCommunity,
+                city: editingCommunity.city || editingCommunity.location_city || '',
+              }
+            : null
+        }
+        onClose={() => setEditingCommunity(null)}
+        onSuccess={(updated) => {
+          setEditingCommunity(null)
+          setSelectedCommunity((prev) => (prev && updated ? { ...prev, ...updated } : prev))
+          void fetchCommunities()
+        }}
+      />
     </div>
   )
 }
