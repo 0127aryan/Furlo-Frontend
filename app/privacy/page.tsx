@@ -1,1010 +1,253 @@
-import Link from "next/link";
-import styles from "./page.module.css";
+import Link from 'next/link'
+import { Navbar } from '@/components/landing/Navbar'
+import { Footer } from '@/components/landing/Footer'
+import { MobileInfoHeader } from '@/components/nav/MobileInfoHeader'
 
 export const metadata = {
-  title: "Privacy Policy | Furlo",
-  description: "Privacy Policy of Furlo Community Platform.",
-};
+  title: 'Privacy Policy | Furlo',
+  description: "Privacy Policy of Furlo Community Platform — DPDPA 2023 compliant data protection policies.",
+}
 
-export default function PrivacyPolicy() {
-  const logoUrl =
-    process.env.NEXT_PUBLIC_LOGO_URL &&
-    !process.env.NEXT_PUBLIC_LOGO_URL.includes("lh3.googleusercontent.com")
-      ? process.env.NEXT_PUBLIC_LOGO_URL
-      : "/logo.png";
-  const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "Furlo";
-  const waitlistCount = process.env.NEXT_PUBLIC_WAITLIST_COUNT ?? "200";
-
+export default function PrivacyPolicyPage() {
   return (
-    <div className={styles.pageWrapper}>
-      {/* ─── NAV ─── */}
-      <nav className={styles.nav} id="top-nav">
-        <div className={styles.navInner}>
-          <div className="flex items-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoUrl} alt={appName} className={styles.navLogo} />
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ background: '#fef9f3', fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+    >
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+      <MobileInfoHeader title="Privacy" />
+
+      <main className="flex-1 py-12 md:py-20 px-4 md:px-6 max-w-4xl mx-auto w-full">
+        {/* Header */}
+        <div className="mb-12">
+          <span
+            className="text-[12px] font-bold uppercase tracking-widest block mb-2"
+            style={{ color: '#974900' }}
+          >
+            Legal &amp; Data Protection
+          </span>
+          <h1
+            className="text-4xl md:text-5xl font-bold text-[#2D4A3E] leading-tight mb-4"
+            style={{ fontFamily: 'Outfit, sans-serif' }}
+          >
+            Privacy Policy
+          </h1>
+          <div className="flex items-center gap-4 text-[14px] text-[#887366] flex-wrap">
+            <span className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[18px]">calendar_today</span>
+              Last Updated: Nov 2026
+            </span>
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#dbc1b3]" />
+            <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#e8f5ee] text-[#166534]">
+              DPDPA 2023 Compliant
+            </span>
           </div>
-          <div className={styles.navLinks}>
-            <Link href="/#features" className={styles.navLink}>
-              Features
-            </Link>
-            <Link href="/#how-it-works" className={styles.navLink}>
-              How it Works
-            </Link>
-            <Link href="/#community" className={styles.navLink}>
-              Community
-            </Link>
-          </div>
-          <Link href="/#waitlist" className={styles.navCta}>
-            Join Waitlist
-          </Link>
+          <div className="h-px bg-[#dbc1b3]/40 mt-8" />
         </div>
-      </nav>
 
-      {/* ─── MAIN CONTENT ─── */}
-      <main className={styles.mainContent}>
-        <article className={styles.article}>
-          {/* Header Section */}
-          <header className={styles.header}>
-            <p className={styles.category}>Legal &amp; Privacy</p>
-            <h1 className={styles.title}>Privacy Policy</h1>
-            <div className={styles.metaInfo}>
-              <span className={`material-symbols-outlined ${styles.metaIcon}`}>
-                calendar_today
-              </span>
-              <p>Last Updated: June 2026</p>
+        {/* Intro text */}
+        <div className="text-[16px] leading-relaxed text-[#554338] mb-10 p-6 rounded-2xl border" style={{ background: '#FFFBF7', borderColor: '#ede8e1' }}>
+          At <strong>Furlo</strong>, we value your trust and are committed to protecting the privacy of our community members and their furry companions. This Privacy Policy explains how we collect, use, and safeguard your information when you use our platform in compliance with India&apos;s <strong>Digital Personal Data Protection Act (DPDPA), 2023</strong>.
+        </div>
+
+        {/* Quick Nav */}
+        <div className="p-6 rounded-2xl border mb-12" style={{ background: '#f7f1ea', borderColor: '#dbc1b3' }}>
+          <h2 className="text-[13px] font-bold uppercase tracking-wider text-[#974900] mb-4">
+            Quick Navigation
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[14px]">
+            <a href="#collect" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              1. What Data We Collect
+            </a>
+            <a href="#no-collect" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              2. What We Do NOT Collect
+            </a>
+            <a href="#use" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              3. How We Use Your Data
+            </a>
+            <a href="#third-party" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              4. Third-Party Services
+            </a>
+            <a href="#security" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              5. Storage &amp; Security
+            </a>
+            <a href="#rights" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              6. Your DPDPA Rights
+            </a>
+            <a href="#cookies" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              7. Cookies &amp; Analytics
+            </a>
+            <a href="#grievance" className="text-[#554338] hover:text-[#974900] transition-colors flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#E8843A]">chevron_right</span>
+              8. Grievance Officer
+            </a>
+          </div>
+        </div>
+
+        {/* Policy Content Sections */}
+        <div className="space-y-12 text-[#554338]">
+          {/* Section 1 */}
+          <section id="collect" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              1. What Data We Collect
+            </h2>
+            <div className="space-y-4 text-[15px] leading-relaxed">
+              <p><strong>Account Data:</strong> Email address, display name, account credentials, authentication method (email or Google OAuth).</p>
+              <p><strong>Pet Profile Data:</strong> Pet name, @username, breed, age, gender, vaccination status, bio, personality tags, profile photo, and city location.</p>
+              <p><strong>Content Data:</strong> Posts, captions, images, comments, likes, and community memberships created on the platform.</p>
+              <p><strong>Technical Usage Data:</strong> Anonymized device type, browser, IP address (temporary security logging), and session timestamps.</p>
             </div>
-            <div className={styles.divider} />
-          </header>
-
-          {/* Introduction */}
-          <section className={styles.introText}>
-            At {appName}, we value your trust and are committed to protecting
-            the privacy of our community members and their furry companions.
-            This Privacy Policy explains how we collect, use, and safeguard your
-            information when you use our platform.
           </section>
 
-          {/* Table of Contents */}
-          <nav className={styles.quickNav}>
-            <h2 className={styles.quickNavTitle}>Quick Navigation</h2>
-            <ul className={styles.quickNavGrid}>
-              <li>
-                <a className={styles.quickNavLink} href="#collect">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  1. What Data We Collect
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#no-collect">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  2. What We Do NOT Collect
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#use">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  3. How We Use Your Data
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#third-party">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  4. Third-Party Services
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#security">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  5. Storage &amp; Security
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#rights">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  6. Your DPDPA Rights
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#cookies">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  7. Cookies &amp; Analytics
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#children">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  8. Children&apos;s Privacy
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#retention">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  9. Data Retention
-                </a>
-              </li>
-              <li>
-                <a className={styles.quickNavLink} href="#grievance">
-                  <span
-                    className={`material-symbols-outlined ${styles.quickNavIcon}`}
-                  >
-                    arrow_right_alt
-                  </span>
-                  10. Grievance Officer
-                </a>
-              </li>
+          {/* Section 2 */}
+          <section id="no-collect" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              2. What We Do NOT Collect
+            </h2>
+            <ul className="list-disc pl-6 space-y-2 text-[15px]">
+              <li>We do <strong>NOT</strong> collect financial, credit card, or payment data.</li>
+              <li>We do <strong>NOT</strong> track precise live GPS location (only city-level selection).</li>
+              <li>We do <strong>NOT</strong> collect government identity documents or biometric data.</li>
+              <li>We do <strong>NOT</strong> sell personal or pet profile data to third-party data brokers.</li>
             </ul>
-          </nav>
+          </section>
 
-          {/* Sections */}
-          <div className={styles.sectionsArea}>
-            {/* Section 1 */}
-            <section className={styles.section} id="collect">
-              <h2 className={styles.sectionTitle}>1. What Data We Collect</h2>
-              <div className={styles.sectionContent}>
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>
-                    Account Data (collected at signup):
-                  </span>
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Email address</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Name (display name you provide)</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>City / location (as selected by you)</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Authentication method (email or Google)</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Account creation date</span>
-                  </li>
-                </ul>
+          {/* Section 3 */}
+          <section id="use" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              3. How We Use Your Data
+            </h2>
+            <div className="overflow-x-auto rounded-xl border border-[#ede8e1] bg-white p-2">
+              <table className="w-full text-left text-[14px]">
+                <thead>
+                  <tr className="border-b border-[#ede8e1] text-[#974900]">
+                    <th className="p-3 font-bold">Purpose</th>
+                    <th className="p-3 font-bold">Data Used</th>
+                    <th className="p-3 font-bold">Legal Basis</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ede8e1]">
+                  <tr>
+                    <td className="p-3 font-semibold text-[#1d1b18]">Account &amp; Pet Profile Management</td>
+                    <td className="p-3">Email, Name, Pet Details</td>
+                    <td className="p-3">Contract Fulfillment</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-semibold text-[#1d1b18]">Feed &amp; Community Discovery</td>
+                    <td className="p-3">Packs joined, Pet follows</td>
+                    <td className="p-3">Contract Fulfillment</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 font-semibold text-[#1d1b18]">Security &amp; Abuse Prevention</td>
+                    <td className="p-3">Usage logs, Reports, IP</td>
+                    <td className="p-3">Legitimate Interest</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>
-                    Pet Profile Data (collected during onboarding and profile
-                    setup):
-                  </span>
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Pet name and username</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Pet photos (uploaded by you)</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Breed, age, gender, vaccination status</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Personality tags and bio</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>City of the pet</span>
-                  </li>
-                </ul>
-
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>
-                    Content Data (collected when you use the platform):
-                  </span>
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Posts, captions, images you upload</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Comments and replies you write</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Likes and community memberships</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Follow relationships between pet profiles</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Post type tags and hashtags</span>
-                  </li>
-                </ul>
-
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>
-                    Usage Data (collected automatically):
-                  </span>
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Pages visited and features used</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Device type and browser type</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      IP address (used for security, not stored long-term)
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Session timestamps</span>
-                  </li>
-                </ul>
-
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>Communication Data:</span>
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Emails you send to our support address</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>In-app reports you submit</span>
-                  </li>
-                </ul>
+          {/* Section 4 */}
+          <section id="third-party" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              4. Third-Party Infrastructure Services
+            </h2>
+            <p className="text-[15px] mb-4">
+              We rely on enterprise cloud infrastructure to run Furlo securely:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[14px]">
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#1d1b18]">Supabase</h3>
+                <p className="text-[#887366] text-[13px] mt-1">Encrypted database storage, authentication, and media storage.</p>
               </div>
-            </section>
-
-            {/* Section 2 */}
-            <section className={styles.section} id="no-collect">
-              <h2 className={styles.sectionTitle}>
-                2. What Data We Do NOT Collect
-              </h2>
-              <div className={styles.sectionContent}>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Payment or financial information (no transactions in V1)
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Precise GPS location (we collect city-level location only,
-                      selected by you)
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Government identification documents</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>Biometric data</span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Data about children under 13 (users must be 18+ or have
-                      parental consent)
-                    </span>
-                  </li>
-                </ul>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#1d1b18]">Vercel</h3>
+                <p className="text-[#887366] text-[13px] mt-1">Web hosting and serverless edge delivery network.</p>
               </div>
-            </section>
-
-            {/* Section 3 */}
-            <section className={styles.section} id="use">
-              <h2 className={styles.sectionTitle}>3. How We Use Your Data</h2>
-              <div className={styles.sectionContent}>
-                <div className={styles.tableWrapper}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th className={styles.th}>Purpose</th>
-                        <th className={styles.th}>Data Used</th>
-                        <th className={styles.th}>Legal Basis</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Creating and maintaining your account
-                        </td>
-                        <td className={styles.td}>Email, name, auth data</td>
-                        <td className={styles.td}>Contract performance</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Displaying pet profiles and content
-                        </td>
-                        <td className={styles.td}>Pet data, photos, posts</td>
-                        <td className={styles.td}>Contract performance</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Showing you relevant feed content
-                        </td>
-                        <td className={styles.td}>
-                          Community memberships, follows
-                        </td>
-                        <td className={styles.td}>Contract performance</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Sending transactional emails
-                        </td>
-                        <td className={styles.td}>Email address</td>
-                        <td className={styles.td}>Contract performance</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Sending notification emails
-                        </td>
-                        <td className={styles.td}>
-                          Email address, notification preferences
-                        </td>
-                        <td className={styles.td}>
-                          Legitimate interest + consent
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Detecting and preventing abuse
-                        </td>
-                        <td className={styles.td}>Usage data, IP, reports</td>
-                        <td className={styles.td}>Legitimate interest</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Improving the platform
-                        </td>
-                        <td className={styles.td}>
-                          Anonymised usage analytics (PostHog)
-                        </td>
-                        <td className={styles.td}>Legitimate interest</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Error monitoring
-                        </td>
-                        <td className={styles.td}>
-                          Error logs (Sentry, anonymised)
-                        </td>
-                        <td className={styles.td}>Legitimate interest</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#1d1b18]">Resend</h3>
+                <p className="text-[#887366] text-[13px] mt-1">Secure transactional email delivery for account setup &amp; password reset.</p>
               </div>
-            </section>
-
-            {/* Section 4 */}
-            <section className={styles.section} id="third-party">
-              <h2 className={styles.sectionTitle}>
-                4. Third-Party Services We Use
-              </h2>
-              <div className={styles.sectionContent}>
-                <div className={styles.tableWrapper}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th className={styles.th}>Service</th>
-                        <th className={styles.th}>Purpose</th>
-                        <th className={styles.th}>Data Shared</th>
-                        <th className={styles.th}>Policy Link</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Supabase
-                        </td>
-                        <td className={styles.td}>
-                          Database, authentication, file storage
-                        </td>
-                        <td className={styles.td}>
-                          Account data, content, images
-                        </td>
-                        <td className={styles.td}>
-                          <a
-                            href="https://supabase.com/privacy"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.supportLink}
-                          >
-                            supabase.com
-                          </a>
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Vercel
-                        </td>
-                        <td className={styles.td}>Website hosting</td>
-                        <td className={styles.td}>IP address, request logs</td>
-                        <td className={styles.td}>
-                          <a
-                            href="https://vercel.com/legal/privacy-policy"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.supportLink}
-                          >
-                            vercel.com
-                          </a>
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Resend
-                        </td>
-                        <td className={styles.td}>
-                          Transactional email delivery
-                        </td>
-                        <td className={styles.td}>Email address, name</td>
-                        <td className={styles.td}>
-                          <a
-                            href="https://resend.com/legal/privacy-policy"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.supportLink}
-                          >
-                            resend.com
-                          </a>
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          PostHog
-                        </td>
-                        <td className={styles.td}>
-                          Usage analytics (anonymised)
-                        </td>
-                        <td className={styles.td}>Page views, feature usage</td>
-                        <td className={styles.td}>
-                          <a
-                            href="https://posthog.com/privacy"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.supportLink}
-                          >
-                            posthog.com
-                          </a>
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Sentry
-                        </td>
-                        <td className={styles.td}>
-                          Error tracking (anonymised)
-                        </td>
-                        <td className={styles.td}>Error logs</td>
-                        <td className={styles.td}>
-                          <a
-                            href="https://sentry.io/privacy"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.supportLink}
-                          >
-                            sentry.io
-                          </a>
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Google OAuth
-                        </td>
-                        <td className={styles.td}>
-                          Authentication (if Google login chosen)
-                        </td>
-                        <td className={styles.td}>Email, name</td>
-                        <td className={styles.td}>
-                          <a
-                            href="https://policies.google.com/privacy"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={styles.supportLink}
-                          >
-                            google.com
-                          </a>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <p className={styles.text}>
-                  We do not sell your data to any third party. We do not use
-                  your data for advertising on external platforms.
-                </p>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#1d1b18]">PostHog &amp; Sentry</h3>
+                <p className="text-[#887366] text-[13px] mt-1">Anonymized telemetry, error logging, and performance monitoring.</p>
               </div>
-            </section>
-
-            {/* Section 5 */}
-            <section className={styles.section} id="security">
-              <h2 className={styles.sectionTitle}>
-                5. Data Storage &amp; Security
-              </h2>
-              <div className={styles.sectionContent}>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      All data is stored on Supabase servers (hosted on AWS
-                      infrastructure in your chosen region).
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      We use Row-Level Security (RLS) on all database tables —
-                      users can only access their own data.
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      All data is transmitted over HTTPS (TLS encryption).
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Passwords are hashed using Supabase Auth&apos;s secure
-                      hashing (bcrypt).
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Pet profile images are stored in Supabase Storage with
-                      access controls.
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      We do not store credit card or payment data (no
-                      transactions in V1).
-                    </span>
-                  </li>
-                </ul>
-
-                {/* Shaded Callout Box */}
-                <div className={styles.securityCallout}>
-                  <h3 className={styles.securityHeader}>
-                    How we secure your data
-                  </h3>
-                  <p className={styles.securityText}>
-                    Furlo uses industry-standard encryption for data at rest and
-                    TLS for data in transit. In the event of a data breach
-                    affecting your personal data, we will notify affected users
-                    within 72 hours of becoming aware of the breach, as required
-                    by applicable law.
-                  </p>
-                  <span
-                    className={`material-symbols-outlined ${styles.securityBgIcon}`}
-                  >
-                    shield_person
-                  </span>
-                </div>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#1d1b18]">Google Analytics &amp; AdSense</h3>
+                <p className="text-[#887366] text-[13px] mt-1">Site measurement and ads, loaded only after you accept cookies. Google may use cookies to measure visits and show ads.</p>
               </div>
-            </section>
+            </div>
+          </section>
 
-            {/* Section 6 */}
-            <section className={styles.section} id="rights">
-              <h2 className={styles.sectionTitle}>
-                6. Your Rights Under DPDPA 2023
-              </h2>
-              <div className={styles.sectionContent}>
-                <p className={styles.text}>
-                  As a data principal under India&apos;s Digital Personal Data
-                  Protection Act, 2023, you have the following rights:
-                </p>
+          {/* Section 5 */}
+          <section id="security" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              5. Data Storage &amp; Security
+            </h2>
+            <div className="p-6 rounded-2xl bg-[#2D4A3E] text-white space-y-3">
+              <h3 className="text-xl font-bold text-[#ffdbc7]" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                Bank-Grade TLS &amp; Row-Level Security (RLS)
+              </h3>
+              <p className="text-[14px] leading-relaxed text-[#e2ede7]">
+                All data transmitted to Furlo is encrypted via TLS. Database access is guarded by strict database Row-Level Security policies ensuring users only manage their owned profiles. In accordance with applicable laws, any security breach affecting personal data will be notified within 72 hours.
+              </p>
+            </div>
+          </section>
 
-                {/* Bento Rights Grid */}
-                <div className={styles.rightsGrid}>
-                  <div className={styles.rightCard}>
-                    <div className={styles.rightCardIconWrapper}>
-                      <span
-                        className={`material-symbols-outlined ${styles.rightCardIcon}`}
-                      >
-                        visibility
-                      </span>
-                    </div>
-                    <h3 className={styles.rightCardTitle}>Right to Access</h3>
-                    <p className={styles.rightCardDesc}>
-                      Request a copy of all personal data we hold about you by
-                      emailing privacy.furlo@gmail.com.
-                    </p>
-                  </div>
-
-                  <div className={styles.rightCard}>
-                    <div className={styles.rightCardIconWrapper}>
-                      <span
-                        className={`material-symbols-outlined ${styles.rightCardIcon}`}
-                      >
-                        edit_note
-                      </span>
-                    </div>
-                    <h3 className={styles.rightCardTitle}>Right to Correct</h3>
-                    <p className={styles.rightCardDesc}>
-                      Update or rectify any inaccurate or incomplete personal
-                      data via your account settings.
-                    </p>
-                  </div>
-
-                  <div className={styles.rightCard}>
-                    <div className={styles.rightCardIconWrapper}>
-                      <span
-                        className={`material-symbols-outlined ${styles.rightCardIcon}`}
-                      >
-                        delete_forever
-                      </span>
-                    </div>
-                    <h3 className={styles.rightCardTitle}>Right to Erasure</h3>
-                    <p className={styles.rightCardDesc}>
-                      Permanently remove your account and all associated data
-                      via settings or support email.
-                    </p>
-                  </div>
-
-                  <div className={styles.rightCard}>
-                    <div className={styles.rightCardIconWrapper}>
-                      <span
-                        className={`material-symbols-outlined ${styles.rightCardIcon}`}
-                      >
-                        security
-                      </span>
-                    </div>
-                    <h3 className={styles.rightCardTitle}>Right to Nominate</h3>
-                    <p className={styles.rightCardDesc}>
-                      Nominate another person to exercise your rights on your
-                      behalf in case of incapacity.
-                    </p>
-                  </div>
-                </div>
-
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>Response time:</span> We
-                  will respond to all rights requests within 30 days.
-                </p>
-                <p className={styles.text}>
-                  <span className={styles.tdStrong}>Account Deletion:</span>{" "}
-                  When you delete your account, we will:
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Delete your email address, display name, and login
-                      credentials within 30 days.
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Delete or anonymise your pet profiles and content within
-                      30 days.
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      Retain anonymised aggregate data (no personal identifiers)
-                      for platform analytics.
-                    </span>
-                  </li>
-                </ul>
+          {/* Section 6 */}
+          <section id="rights" className="scroll-mt-24">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-4" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              6. Your Rights Under DPDPA 2023
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#974900]">Right to Access &amp; Export</h3>
+                <p className="text-[13px] text-[#554338] mt-1">Request a complete copy of all data associated with your account.</p>
               </div>
-            </section>
-
-            {/* Section 7 */}
-            <section className={styles.section} id="cookies">
-              <h2 className={styles.sectionTitle}>
-                7. Cookies &amp; Analytics
-              </h2>
-              <div className={styles.sectionContent}>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      <span className={styles.tdStrong}>
-                        Essential cookies:
-                      </span>{" "}
-                      Required for login session management (cannot be
-                      disabled).
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      <span className={styles.tdStrong}>
-                        Analytics cookies (PostHog):
-                      </span>{" "}
-                      Track page visits and feature usage — only set after you
-                      consent to our cookie banner.
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      <span className={styles.tdStrong}>
-                        No advertising cookies:
-                      </span>{" "}
-                      We do not use any advertising or tracking cookies.
-                    </span>
-                  </li>
-                </ul>
-                <p className={styles.text}>
-                  You can withdraw analytics consent at any time via the cookie
-                  settings in your account.
-                </p>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#974900]">Right to Erasure (Delete)</h3>
+                <p className="text-[13px] text-[#554338] mt-1">Permanently remove your account, pet profiles, and photos anytime.</p>
               </div>
-            </section>
-
-            {/* Section 8 */}
-            <section className={styles.section} id="children">
-              <h2 className={styles.sectionTitle}>
-                8. Children&apos;s Privacy
-              </h2>
-              <div className={styles.sectionContent}>
-                <p className={styles.text}>
-                  This platform is not intended for children under 13. We do not
-                  knowingly collect data from children under 13. Users between
-                  13-18 require parental consent. If we discover an account
-                  belonging to a child under 13, we will delete it immediately.
-                  If you believe a child under 13 has created an account,
-                  contact us at{" "}
-                  <a
-                    href="mailto:furlo.pets.app@gmail.com"
-                    className={styles.strongText}
-                  >
-                    furlo.pets.app@gmail.com
-                  </a>
-                  .
-                </p>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#974900]">Right to Nominate</h3>
+                <p className="text-[13px] text-[#554338] mt-1">Nominate another person to exercise your data rights on your behalf if you die or become unable to act for yourself.</p>
               </div>
-            </section>
-
-            {/* Section 9 */}
-            <section className={styles.section} id="retention">
-              <h2 className={styles.sectionTitle}>9. Data Retention</h2>
-              <div className={styles.sectionContent}>
-                <div className={styles.tableWrapper}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th className={styles.th}>Data Type</th>
-                        <th className={styles.th}>Retention Period</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Active account data
-                        </td>
-                        <td className={styles.td}>Until account deletion</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Pet profile data
-                        </td>
-                        <td className={styles.td}>Until account deletion</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          User-generated content (posts, comments)
-                        </td>
-                        <td className={styles.td}>
-                          Until deleted by user or admin
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Removed/moderated content
-                        </td>
-                        <td className={styles.td}>
-                          90 days after removal (for appeal purposes), then
-                          deleted
-                        </td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Usage analytics (anonymised)
-                        </td>
-                        <td className={styles.td}>24 months</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Error logs (anonymised)
-                        </td>
-                        <td className={styles.td}>90 days</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Support emails
-                        </td>
-                        <td className={styles.td}>2 years</td>
-                      </tr>
-                      <tr className={styles.tr}>
-                        <td className={`${styles.td} ${styles.tdStrong}`}>
-                          Notification records
-                        </td>
-                        <td className={styles.td}>90 days</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+              <div className="p-4 rounded-xl border bg-white border-[#ede8e1]">
+                <h3 className="font-bold text-[#974900]">Right to Correct</h3>
+                <p className="text-[13px] text-[#554338] mt-1">Ask us to correct inaccurate or misleading information, complete anything that&apos;s missing, or update outdated details in your account and pet profiles..</p>
               </div>
-            </section>
+            </div>
+          </section>
 
-            {/* Section 10 */}
-            <section className={styles.section} id="grievance">
-              <h2 className={styles.sectionTitle}>
-                10. Grievance Officer &amp; Changes
-              </h2>
-              <div className={styles.sectionContent}>
-                <p className={styles.text}>
-                  As required under Indian law, we have designated a Grievance
-                  Officer:
-                </p>
-                <ul className={styles.bulletList}>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      <span className={styles.tdStrong}>Email:</span>{" "}
-                      <a
-                        href="mailto:furlo.pets.app@gmail.com"
-                        className={styles.strongText}
-                      >
-                        furlo.pets.app@gmail.com
-                      </a>
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      <span className={styles.tdStrong}>Address:</span> Jaipur,
-                      Rajasthan, India
-                    </span>
-                  </li>
-                  <li className={styles.bulletItem}>
-                    <span className={styles.bulletDot}>•</span>
-                    <span>
-                      <span className={styles.tdStrong}>Response time:</span>{" "}
-                      Within 30 days of receiving a complaint
-                    </span>
-                  </li>
-                </ul>
-                <div className={styles.divider} />
-                <h3 className={styles.tdStrong} id="changes">
-                  11. Changes to This Policy
-                </h3>
-                <p className={styles.text}>
-                  We will notify you of material changes to this Privacy Policy
-                  via in-app notification and email at least 14 days before
-                  changes take effect. Continued use after that date constitutes
-                  acceptance.
-                </p>
-              </div>
-            </section>
-          </div>
-        </article>
+          {/* Section 7 & 8 */}
+          <section id="grievance" className="scroll-mt-24 pt-6 border-t border-[#dbc1b3]/40">
+            <h2 className="text-2xl font-bold text-[#2D4A3E] mb-3" style={{ fontFamily: 'Outfit, sans-serif' }}>
+              7. Grievance Officer &amp; Support Contact
+            </h2>
+            <p className="text-[15px] leading-relaxed mb-4">
+              If you have any questions, concerns, or data requests regarding this Privacy Policy, please contact our Grievance Officer:
+            </p>
+            <div className="p-5 rounded-2xl bg-white border border-[#ede8e1] inline-block">
+              <p className="font-bold text-[#1d1b18]">Furlo Privacy &amp; Grievance Office</p>
+              <p className="text-[14px] text-[#554338] mt-1">Email: <a href="mailto:support@furlopets.in" className="text-[#974900] font-semibold hover:underline">support@furlopets.in</a></p>
+              <p className="text-[12px] text-[#887366] mt-2">Response time: Within 90 days</p>
+            </div>
+          </section>
+        </div>
       </main>
 
-      {/* Support Redressal Bottom CTA */}
-      <section className={styles.supportSection}>
-        <h2 className={styles.supportTitle}>Questions about your privacy?</h2>
-        <p className={styles.supportDesc}>
-          Our dedicated privacy team is here to help you navigate your data
-          rights.
-        </p>
-        <a
-          className={styles.supportLink}
-          href="mailto:furlo.pets.app@gmail.com"
-        >
-          Contact Privacy Team
-          <span
-            className={`material-symbols-outlined ${styles.supportLinkIcon}`}
-          >
-            mail
-          </span>
-        </a>
-      </section>
-
-      {/* ─── FOOTER ─── */}
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <div className={styles.footerBrand}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoUrl} alt={appName} className={styles.footerLogo} />
-            <p className={styles.footerTagline}>
-              Building a trusted community for pets and the people who love
-              them.
-            </p>
-          </div>
-          <div className={styles.footerLinks}>
-            <Link href="/privacy" className={styles.footerLinkActive}>
-              Privacy Policy
-            </Link>
-            <Link href="/" className={styles.footerLink}>
-              Terms of Service
-            </Link>
-            <a
-              href="mailto:furlo.pets.app@gmail.com"
-              className={styles.footerLink}
-            >
-              Contact Us
-            </a>
-            <a
-              href="https://www.instagram.com/furlo.pets?igsh=MTZhNmU1dmlrczFzOQ%3D%3D"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.footerLink}
-            >
-              Instagram
-            </a>
-            <Link href="/" className={styles.footerLink}>
-              Community Guidelines
-            </Link>
-          </div>
-          <p className={styles.footerCopy}>
-            © 2026 {appName} Community. All paws reserved. 🐾
-          </p>
-        </div>
-      </footer>
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
-  );
+  )
 }
