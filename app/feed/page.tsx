@@ -55,7 +55,7 @@ function FeedPageContent() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const fetchTrendingHashtags = useCallback(() => {
-    apiFetch<TrendingHashtag[]>("/posts/trending-hashtags")
+    apiFetch<TrendingHashtag[]>("/posts/trending-hashtags?limit=5")
       .then((data) => {
         if (Array.isArray(data)) setTrendingHashtags(data);
       })
@@ -314,7 +314,7 @@ function FeedPageContent() {
               </span>
               Trending
             </span>
-            {trendingHashtags.map((tag) => {
+            {trendingHashtags.slice(0, 5).map((tag) => {
               const slug = normalizeHashtagSlug(tag.name);
               if (!slug) return null;
               const isActive = activeHashtagSlug === slug;

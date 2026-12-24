@@ -17,7 +17,7 @@ import { applyFeedCounts, applyPostRowCounts, subscribeYardFeed } from '@/lib/su
 import { getSupabaseClient } from '@/lib/supabaseClient'
 import { applyPackStatusToItem, subscribePackStatus } from '@/lib/subscribePackStatus'
 import { appendUniqueById, PAGE_SIZE } from '@/lib/pagination'
-import { canEditPack } from '@/lib/packImages'
+import { canEditPack, packInitial, packProfilePicUrl } from '@/lib/packImages'
 import { packDisplayRules } from '@/lib/packRules'
 
 interface Community {
@@ -347,18 +347,37 @@ export default function SingleCommunityPage() {
             {/* Profile Identity Card */}
             <div className="bg-white rounded-3xl p-6 md:p-8 border border-[#EDE8E1] shadow-xs -mt-6 md:-mt-8 relative z-10 mx-2">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
-                <div>
-                  <h1 className="text-[24px] md:text-[32px] font-bold text-[#011E14] leading-tight flex items-center gap-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
-                    <span>{community.name}</span>
-                    {(community.is_verified || community.is_approved || community.status === 'approved') && (
-                      <span className="material-symbols-outlined text-[#163328] text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }} title="Verified Pack">
-                        verified
+                <div className="flex items-end gap-4">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white overflow-hidden shadow-md bg-[#F8F3ED] shrink-0 -mt-14 md:-mt-16 flex items-center justify-center">
+                    {packProfilePicUrl(community) ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={packProfilePicUrl(community) || ''}
+                        alt={community.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        className="text-[32px] md:text-[36px] font-bold text-[#E8843A]"
+                        style={{ fontFamily: 'Outfit, sans-serif' }}
+                      >
+                        {packInitial(community.name) || '🐾'}
                       </span>
                     )}
-                  </h1>
-                  <p className="text-[13px] text-[#727974] font-medium mt-0.5">
-                    @{community.slug} • {community.member_count} Members
-                  </p>
+                  </div>
+                  <div>
+                    <h1 className="text-[24px] md:text-[32px] font-bold text-[#011E14] leading-tight flex items-center gap-1.5" style={{ fontFamily: 'Outfit, sans-serif' }}>
+                      <span>{community.name}</span>
+                      {(community.is_verified || community.is_approved || community.status === 'approved') && (
+                        <span className="material-symbols-outlined text-[#163328] text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }} title="Verified Pack">
+                          verified
+                        </span>
+                      )}
+                    </h1>
+                    <p className="text-[13px] text-[#727974] font-medium mt-0.5">
+                      @{community.slug} • {community.member_count} Members
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
