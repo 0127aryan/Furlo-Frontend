@@ -47,7 +47,7 @@ function HashtagPillsList({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {hashtags.map((tag) => {
+      {hashtags.slice(0, 5).map((tag) => {
         const slug = normalizeHashtagSlug(tag.name)
         if (!slug) return null
         const isActive = activeSlug === slug
@@ -100,7 +100,7 @@ export function RightSidebar() {
   const [loadingHelpers, setLoadingHelpers] = useState(true)
 
   const refreshHashtags = useCallback(() => {
-    apiFetch<Hashtag[]>('/posts/trending-hashtags')
+    apiFetch<Hashtag[]>('/posts/trending-hashtags?limit=5')
       .then((res) => {
         if (Array.isArray(res)) setHashtags(res)
       })
@@ -110,7 +110,7 @@ export function RightSidebar() {
   useEffect(() => {
     Promise.allSettled([
       apiFetch<DbPack[]>('/auth/communities'),
-      apiFetch<Hashtag[]>('/posts/trending-hashtags'),
+      apiFetch<Hashtag[]>('/posts/trending-hashtags?limit=5'),
       apiFetch<{ trending: TrendingQuestion[] }>('/posts/qa/trending?limit=5'),
       apiFetch<{ helpers: HelperPet[] }>('/posts/qa/top-helpers?limit=5'),
     ]).then(([packsRes, hashRes, trendRes, helpRes]) => {
